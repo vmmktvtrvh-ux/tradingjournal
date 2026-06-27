@@ -11,12 +11,16 @@ import {
   Alert,
   CircularProgress,
 } from '@mui/material'
-import axios from 'axios'
+import { useDispatch, useSelector } from 'react-redux'
+import { addTrade } from '../store/slices/tradesSlice'
+import { RootState } from '../store'
 
 const TradeEntry: React.FC = () => {
+  const dispatch = useDispatch()
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [formData, setFormData] = useState({
+    id: Math.random().toString(),
     date: new Date().toISOString().split('T')[0],
     time: '',
     instrument: 'MNQ',
@@ -31,13 +35,16 @@ const TradeEntry: React.FC = () => {
     stressLevel: 5,
     emotionBefore: 'Neutral',
     notes: '',
+    netPnL: 0,
   })
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | { name?: string; value: unknown }>) => {
     const { name, value } = e.target as any
     setFormData(prev => ({
       ...prev,
-      [name]: name === 'contracts' || name === 'confidence' || name === 'stressLevel' ? parseInt(value) : value,
+      [name]: name === 'contracts' || name === 'confidence' || name === 'stressLevel' || name === 'entryPrice' || name === 'exitPrice' 
+        ? parseFloat(value) 
+        : value,
     }))
   }
 
@@ -52,14 +59,16 @@ const TradeEntry: React.FC = () => {
 
       const tradeData = {
         ...formData,
+        id: Math.random().toString(),
         netPnL: pnl,
-        grossPnL: pnl,
-        pnLPercent: ((pnl / (formData.entryPrice * formData.contracts * 100)) * 100).toFixed(2),
       }
 
-      await axios.post('http://localhost:5000/api/trades', tradeData)
+      // Save to Redux (which persists in local storage)
+      dispatch(addTrade(tradeData))
+      
       setSuccess(true)
       setFormData({
+        id: Math.random().toString(),
         date: new Date().toISOString().split('T')[0],
         time: '',
         instrument: 'MNQ',
@@ -74,7 +83,9 @@ const TradeEntry: React.FC = () => {
         stressLevel: 5,
         emotionBefore: 'Neutral',
         notes: '',
+        netPnL: 0,
       })
+      
       setTimeout(() => setSuccess(false), 3000)
     } catch (error) {
       console.error('Error submitting trade:', error)
@@ -89,7 +100,7 @@ const TradeEntry: React.FC = () => {
         ✏️ Enter Trade
       </Typography>
 
-      {success && <Alert severity="success" sx={{ mb: 3 }}>Trade submitted successfully!</Alert>}
+      {success && <Alert severity="success" sx={{ mb: 3 }}>✅ Trade saved to your phone!</Alert>}
 
       <Card>
         <CardContent>
@@ -293,7 +304,7 @@ const TradeEntry: React.FC = () => {
                   disabled={loading}
                   size="large"
                 >
-                  {loading ? <CircularProgress size={24} /> : 'Submit Trade'}
+                  {loading ? <CircularProgress size={24} /> : '💾 Save Trade'}
                 </Button>
               </Grid>
             </Grid>
