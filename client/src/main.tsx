@@ -4,6 +4,10 @@ import App from './App.tsx'
 import './index.css'
 import { Provider } from 'react-redux'
 import store from './store'
+import { registerServiceWorker } from './serviceWorkerRegister'
+
+// Register service worker for PWA functionality
+registerServiceWorker()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
